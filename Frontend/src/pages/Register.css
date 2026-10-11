@@ -1,0 +1,11 @@
+@import "./Login.css";
+
+@media (max-width: 480px) {
+    .auth-card {
+        padding: 24px;
+    }
+
+    .auth-title {
+        font-size: 24px;
+    }
+}

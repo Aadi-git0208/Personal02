@@ -1,0 +1,247 @@
+.book-appointment-page {
+    color: #123047;
+}
+
+.page-title {
+    margin: 0 0 30px;
+    color: #123b5d;
+    text-align: left;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.15;
+}
+
+.page-title small {
+    display: block;
+    margin-top: 9px;
+    color: #6b7c87;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+.doctor-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+}
+
+.doctor-card {
+    display: flex;
+    min-width: 0;
+    min-height: 366px;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px;
+    border: 1px solid #dce9e7;
+    border-radius: 20px;
+    background: #ffffff;
+    text-align: center;
+    box-shadow: 0 10px 26px rgba(18, 59, 93, 0.07);
+    cursor: default;
+    transition: border-color 280ms ease, box-shadow 280ms ease, transform 280ms ease;
+}
+
+.doctor-card:hover {
+    border-color: #9bd5ca;
+    transform: translateY(-5px);
+    box-shadow: 0 18px 34px rgba(18, 59, 93, 0.13);
+}
+
+.doctor-card img,
+.doctor-placeholder {
+    width: 82px;
+    height: 82px;
+    flex: 0 0 auto;
+    margin: 0 auto 16px;
+    border: 4px solid #e8f5f1;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.doctor-placeholder {
+    display: grid;
+    place-items: center;
+    background: #eaf3f8;
+    color: #2f7e8d;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.doctor-card h3 {
+    margin: 0 0 6px;
+    color: #123b5d;
+    font-size: 18px;
+    line-height: 1.3;
+}
+
+.specialization {
+    margin: 0 0 18px;
+    color: #2f7e8d;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.info {
+    width: 100%;
+    margin: 0 0 7px;
+    color: #6b7c87;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.available-slots {
+    margin-top: 4px;
+    color: #267c70;
+}
+
+.doctor-card button,
+.booking-form button {
+    width: 100%;
+    border: 0;
+    border-radius: 11px;
+    background: #123b5d;
+    color: #ffffff;
+    cursor: pointer;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    transition: background-color 250ms ease, box-shadow 250ms ease, transform 250ms ease;
+}
+
+.doctor-card button {
+    margin-top: auto;
+    padding: 12px 14px;
+}
+
+.doctor-card button:hover,
+.booking-form button:hover {
+    background: #2f7e8d;
+    box-shadow: 0 8px 16px rgba(18, 59, 93, 0.16);
+    transform: translateY(-2px);
+}
+
+.doctor-card button:active,
+.booking-form button:active {
+    transform: scale(0.98);
+}
+
+.booking-wrapper {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+
+.booking-form {
+    width: 100%;
+    max-width: 480px;
+    padding: 28px;
+    border: 1px solid #dce9e7;
+    border-radius: 20px;
+    background: #ffffff;
+    box-shadow: 0 14px 30px rgba(18, 59, 93, 0.09);
+}
+
+.booking-form h3 {
+    margin: 0 0 22px;
+    color: #123b5d;
+    font-size: 21px;
+}
+
+.booking-form input,
+.booking-form select {
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 14px;
+    padding: 12px 13px;
+    border: 1px solid #cfe0df;
+    border-radius: 10px;
+    background: #f8fbfc;
+    color: #123047;
+    font: inherit;
+    font-size: 14px;
+}
+
+.booking-form input:focus,
+.booking-form select:focus {
+    outline: none;
+    border-color: #5bb7a8;
+    box-shadow: 0 0 0 3px rgba(91, 183, 168, 0.16);
+}
+
+.booking-form button {
+    padding: 13px 16px;
+}
+
+.no-doctors {
+    display: flex;
+    min-height: 280px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 20px;
+    border: 1px dashed #b8d8d3;
+    border-radius: 20px;
+    background: #f4faf9;
+    text-align: center;
+}
+
+.no-doctors-icon {
+    display: grid;
+    width: 78px;
+    height: 78px;
+    place-items: center;
+    margin-bottom: 18px;
+    border-radius: 50%;
+    background: #e8f5f1;
+    color: #2f7e8d;
+    animation: gentle-pulse 3s ease-in-out infinite;
+}
+
+.no-doctors-title {
+    margin: 0;
+    color: #123b5d;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.no-doctors-subtitle {
+    max-width: 420px;
+    margin: 9px 0 0;
+    color: #6b7c87;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+@keyframes gentle-pulse {
+    0%, 100% { transform: translateY(0); box-shadow: 0 0 0 0 rgba(91, 183, 168, 0.16); }
+    50% { transform: translateY(-3px); box-shadow: 0 0 0 10px rgba(91, 183, 168, 0); }
+}
+
+@media (max-width: 600px) {
+    .page-title {
+        font-size: 24px;
+    }
+
+    .doctor-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .doctor-card {
+        min-height: 0;
+    }
+
+    .booking-form {
+        padding: 22px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .doctor-card,
+    .doctor-card button,
+    .booking-form button,
+    .no-doctors-icon {
+        animation: none;
+        transition: none;
+    }
+}

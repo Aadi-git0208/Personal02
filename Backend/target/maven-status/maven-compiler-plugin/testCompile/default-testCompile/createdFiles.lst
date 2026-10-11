@@ -1,0 +1,2 @@
+com\apexcare\auth\AuthIntegrationTest.class
+com\apexcare\auth\security\JwtServiceTest.class
