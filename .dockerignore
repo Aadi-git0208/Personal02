@@ -1,0 +1,29 @@
+# Root .dockerignore — used when Java service builds run with context: . (project root)
+# Keeps the build context lean so Docker doesn't upload unnecessary files.
+
+# Version control
+.git
+.gitignore
+
+# Secrets / environment files — never bake into images
+.env
+.env.*
+
+# Documentation & assets not needed in builds
+*.md
+Image/
+MedCare/
+
+# Frontend source is irrelevant to Java builds
+Frontend/node_modules
+Frontend/dist
+
+# Maven build output — images always build from source via Maven
+**/target
+
+# IDE / OS artefacts
+.vscode/
+.idea/
+*.iml
+**/.DS_Store
+**/Thumbs.db

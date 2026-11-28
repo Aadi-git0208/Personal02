@@ -1,0 +1,5 @@
+# Created at 2026-10-29T21:59:07.944
+Boot Manifest-JAR contains absolute paths in classpath 'D:\Downloads\MediCurex\MediCurex (unittesting+load balancer)\MediCurex\Personal02\Backend\target\test-classes'
+Hint: <argLine>-Djdk.net.URLClassPath.disableClassPathURLCheck=true</argLine>
+'other' has different root
+
