@@ -549,6 +549,15 @@ body {
     color: #f4efe2;
 }
 
+.dashboard-nearby-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    margin-top: 12px;
+    font-weight: 700;
+}
+
 .dark-mode:has(.patient-portal-shell) .dashboard-chip {
     border-color: rgba(244, 239, 226, 0.2);
     background: #314337;

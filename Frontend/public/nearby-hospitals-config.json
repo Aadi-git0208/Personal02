@@ -1,0 +1,8 @@
+{
+  "nominatimSearchUrl": "https://nominatim.openstreetmap.org/search",
+  "overpassUrl": "https://overpass-api.de/api/interpreter",
+  "overpassByCountry": {
+    "in": "https://ovp.dresel.systems/api-as/interpreter"
+  },
+  "tileUrl": "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+}

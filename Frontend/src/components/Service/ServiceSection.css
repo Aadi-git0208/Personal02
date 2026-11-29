@@ -1,24 +1,28 @@
-.services-container {
-  padding: 40px;
+.services-directory {
+    min-height: 100vh;
+    padding: 106px clamp(16px, 4vw, 48px) 40px;
+    background: var(--home-background);
+    color: var(--home-text);
 }
 
-.services-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 20px;
+.services-directory h1 {
+    max-width: 1200px;
+    margin: 0 auto 24px;
+    color: inherit;
+    font: 700 clamp(2rem, 4.6vw, 3.1rem)/1.1 Fraunces, Georgia, serif;
 }
 
-.service-card {
-  background: #0f172a;
-  color: white;
-  padding: 20px;
-  border-radius: 12px;
-  cursor: pointer;
-  text-align: center;
-  transition: 0.3s;
+.services-directory .services-directory-card {
+    width: min(100%, 420px);
+    margin-left: max(0px, calc((100% - 1200px) / 2));
+    gap: 8px;
+    border: 1px solid var(--home-border);
+    border-radius: var(--radius-lg);
+    background: var(--home-surface);
+    color: var(--home-text);
 }
 
-.service-card:hover {
-  transform: translateY(-5px);
-  background: #1e293b;
-}
+.services-directory-card svg { color: var(--home-primary); font-size: 1.6rem; }
+.services-directory-card h2 { font-size: 1.4rem; }
+.services-directory-card a { color: var(--home-text); text-decoration: underline; }
+.services-directory-card p { color: var(--home-subtext); }

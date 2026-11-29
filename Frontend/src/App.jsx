@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { lazy, Suspense, useState } from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 
 import Navbar from "./components/Navbar";
@@ -37,10 +37,17 @@ import ManageMedicines from "./pages/admin/ManageMedicines";
 import Cart from "./components/Cart";
 
 import Services from "./components/Service/ServiceSection.jsx";
-import "./components/Service/leafletFix.js";
-import NearbyHospitals from "./components/Service/NearbyHospitals.jsx";
-
 import "./App.css";
+
+const NearbyHospitals = lazy(() => import("./components/Service/NearbyHospitals.jsx"));
+
+function NearbyHospitalsRoute({ embedded }) {
+    return (
+        <Suspense fallback={<p role="status" style={{ padding: embedded ? "1rem" : "7rem 1rem" }}>Loading nearby facilities…</p>}>
+            <NearbyHospitals embedded={embedded} />
+        </Suspense>
+    );
+}
 
 function App() {
     const [darkMode, setDarkMode] = useState(true);
@@ -92,7 +99,7 @@ function App() {
 
                         <Route
                             path="/nearby-hospitals"
-                            element={<NearbyHospitals />}
+                            element={<NearbyHospitalsRoute />}
                         />
 
                         <Route
@@ -116,6 +123,11 @@ function App() {
                             <Route
                                 path="book-appointment"
                                 element={<BookAppointment />}
+                            />
+
+                            <Route
+                                path="nearby-hospitals"
+                                element={<NearbyHospitalsRoute embedded />}
                             />
 
                             <Route
