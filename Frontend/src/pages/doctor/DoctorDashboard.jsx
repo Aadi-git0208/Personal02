@@ -74,8 +74,12 @@ const DoctorDashboard = () => {
         };
     }, []);
 
-    async function runAction(appointmentId, action) {
-        setPendingId(appointmentId);
+    const isChildRoute = location.pathname !== "/doctor" && location.pathname !== "/doctor/";
+    const pending = appointments.filter((appointment) => appointment.status === "PENDING");
+    const confirmed = appointments.filter((appointment) => appointment.status === "CONFIRMED");
+
+    const runAction = async (id, action) => {
+        setPendingId(id);
         setError("");
         try {
             await action();
@@ -86,11 +90,7 @@ const DoctorDashboard = () => {
         } finally {
             setPendingId(null);
         }
-    }
-
-    const isChildRoute = location.pathname !== "/doctor" && location.pathname !== "/doctor/";
-    const pending = appointments.filter((appointment) => appointment.status === "PENDING");
-    const confirmed = appointments.filter((appointment) => appointment.status === "CONFIRMED");
+    };
 
     const name = doctor?.name || "Doctor";
     const initials = name.replace(/^Dr\.\s*/i, "").charAt(0).toUpperCase();

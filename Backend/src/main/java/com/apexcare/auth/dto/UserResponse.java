@@ -1,11 +1,9 @@
-/*
- * Decompiled with CFR 0.152.
- */
 package com.apexcare.auth.dto;
 
 import com.apexcare.auth.model.User;
 
 public class UserResponse {
+
     private Long id;
     private String name;
     private String email;
@@ -22,23 +20,27 @@ public class UserResponse {
     }
 
     public static UserResponse from(User user) {
-        return new UserResponse(user.getId(), user.getName(), user.getEmail(), user.getRole().toValue());
+        return new UserResponse(
+                user.getId(),
+                user.getName(),
+                user.getEmail(),
+                user.getRole().toValue()
+        );
     }
 
     public Long getId() {
-        return this.id;
+        return id;
     }
 
     public String getName() {
-        return this.name;
+        return name;
     }
 
     public String getEmail() {
-        return this.email;
+        return email;
     }
 
     public String getRole() {
-        return this.role;
+        return role;
     }
 }
-

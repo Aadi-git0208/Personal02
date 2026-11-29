@@ -1,11 +1,7 @@
-/*
- * Decompiled with CFR 0.152.
- */
 package com.apexcare.auth.dto;
 
-import com.apexcare.auth.dto.UserResponse;
-
 public class LoginResponse {
+
     private String token;
     private String type;
     private UserResponse user;
@@ -20,15 +16,14 @@ public class LoginResponse {
     }
 
     public String getToken() {
-        return this.token;
+        return token;
     }
 
     public String getType() {
-        return this.type;
+        return type;
     }
 
     public UserResponse getUser() {
-        return this.user;
+        return user;
     }
 }
-

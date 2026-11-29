@@ -34,7 +34,11 @@ function Register() {
                 password,
                 role
             });
-            navigate("/login", { replace: true, state: { registered: true } });
+
+            navigate("/login", {
+                replace: true,
+                state: { registered: true }
+            });
         } catch (registerError) {
             setError(getApiErrorMessage(registerError));
         } finally {
@@ -61,7 +65,7 @@ function Register() {
                 </div>
 
                 {error && (
-                    <p className="auth-subtitle" role="alert">
+                    <p className="auth-banner auth-banner--error" role="alert">
                         {error}
                     </p>
                 )}
@@ -84,9 +88,11 @@ function Register() {
                             className="form-input"
                             placeholder="Enter your full name"
                             value={name}
-                            onChange={(e) =>
-                                setName(e.target.value)
+                            onChange={(event) =>
+                                setName(event.target.value)
                             }
+                            autoComplete="name"
+                            minLength={2}
                             required
                         />
                     </div>
@@ -105,23 +111,28 @@ function Register() {
                             className="form-input"
                             placeholder="Enter your email"
                             value={email}
-                            onChange={(e) =>
-                                setEmail(e.target.value)
+                            onChange={(event) =>
+                                setEmail(event.target.value)
                             }
+                            autoComplete="email"
                             required
                         />
                     </div>
 
                     <div className="form-group">
-                        <label className="form-label">
+                        <label
+                            htmlFor="role"
+                            className="form-label"
+                        >
                             Register As
                         </label>
 
                         <select
+                            id="role"
                             className="form-input"
                             value={role}
-                            onChange={(e) =>
-                                setRole(e.target.value)
+                            onChange={(event) =>
+                                setRole(event.target.value)
                             }
                             required
                         >
@@ -133,6 +144,9 @@ function Register() {
                                 Doctor
                             </option>
                         </select>
+                        <p className="form-hint">
+                            Admin accounts are created by the system, not public registration.
+                        </p>
                     </div>
 
                     <div className="form-group">
@@ -149,9 +163,11 @@ function Register() {
                             className="form-input"
                             placeholder="Create a password"
                             value={password}
-                            onChange={(e) =>
-                                setPassword(e.target.value)
+                            onChange={(event) =>
+                                setPassword(event.target.value)
                             }
+                            autoComplete="new-password"
+                            minLength={6}
                             required
                         />
                     </div>
@@ -170,9 +186,11 @@ function Register() {
                             className="form-input"
                             placeholder="Confirm your password"
                             value={confirmPassword}
-                            onChange={(e) =>
-                                setConfirmPassword(e.target.value)
+                            onChange={(event) =>
+                                setConfirmPassword(event.target.value)
                             }
+                            autoComplete="new-password"
+                            minLength={6}
                             required
                         />
                     </div>

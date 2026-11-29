@@ -76,10 +76,10 @@ export function AuthProvider({ children }) {
                 setUser(enrichedUser);
                 setToken(storedToken);
             } catch {
-                clearSession();
                 if (cancelled) {
                     return;
                 }
+                clearSession();
                 setUser(null);
                 setToken(null);
             } finally {
@@ -105,7 +105,6 @@ export function AuthProvider({ children }) {
             return registerUser(payload);
         },
         async login(email, password) {
-            clearSession();
             const response = await loginUser({ email, password });
             const enrichedUser = await withDoctorProfile(response.user, response.token);
             saveSession(response.token, enrichedUser);

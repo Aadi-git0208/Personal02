@@ -1,22 +1,16 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  org.springframework.data.jpa.repository.JpaRepository
- */
 package com.apexcare.auth.repository;
 
 import com.apexcare.auth.model.Role;
 import com.apexcare.auth.model.User;
-import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface UserRepository
-extends JpaRepository<User, Long> {
-    public Optional<User> findByEmail(String var1);
+import java.util.Optional;
 
-    public boolean existsByEmail(String var1);
+public interface UserRepository extends JpaRepository<User, Long> {
 
-    public boolean existsByRole(Role var1);
+    Optional<User> findByEmail(String email);
+
+    boolean existsByEmail(String email);
+
+    boolean existsByRole(Role role);
 }
-

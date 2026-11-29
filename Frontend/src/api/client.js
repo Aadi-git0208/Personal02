@@ -1,4 +1,4 @@
-const API_BASE = import.meta.env.DEV ? (import.meta.env.VITE_API_URL || "") : "";
+const API_BASE = import.meta.env.VITE_API_URL || "";
 
 const AUTH_ENDPOINTS_WITHOUT_REDIRECT = new Set([
     "/api/auth/login",

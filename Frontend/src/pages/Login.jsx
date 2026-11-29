@@ -24,9 +24,6 @@ function Login() {
 
         try {
             const user = await login(email.trim(), password);
-            if (rememberMe) {
-                localStorage.setItem("isLoggedIn", "true");
-            }
             navigate(getDashboardPath(user), { replace: true });
         } catch (loginError) {
             setError(getApiErrorMessage(loginError));
@@ -52,13 +49,13 @@ function Login() {
                 </div>
 
                 {registered && !error && (
-                    <p className="auth-subtitle" role="status">
+                    <p className="auth-banner auth-banner--success" role="status">
                         Registration successful. Please log in.
                     </p>
                 )}
 
                 {error && (
-                    <p className="auth-subtitle" role="alert">
+                    <p className="auth-banner auth-banner--error" role="alert">
                         {error}
                     </p>
                 )}
@@ -81,9 +78,10 @@ function Login() {
                             className="form-input"
                             placeholder="Enter your email"
                             value={email}
-                            onChange={(e) =>
-                                setEmail(e.target.value)
+                            onChange={(event) =>
+                                setEmail(event.target.value)
                             }
+                            autoComplete="email"
                             required
                         />
                     </div>
@@ -102,9 +100,10 @@ function Login() {
                             className="form-input"
                             placeholder="Enter your password"
                             value={password}
-                            onChange={(e) =>
-                                setPassword(e.target.value)
+                            onChange={(event) =>
+                                setPassword(event.target.value)
                             }
+                            autoComplete="current-password"
                             required
                         />
                     </div>
@@ -114,9 +113,9 @@ function Login() {
                             <input
                                 type="checkbox"
                                 checked={rememberMe}
-                                onChange={(e) =>
+                                onChange={(event) =>
                                     setRememberMe(
-                                        e.target.checked
+                                        event.target.checked
                                     )
                                 }
                                 className="checkbox-input"
@@ -138,7 +137,7 @@ function Login() {
                         className="auth-button auth-button--primary"
                         disabled={submitting}
                     >
-                        {submitting ? "Signing in..." : "Login"}
+                        {submitting ? "Logging in..." : "Login"}
                     </button>
                 </form>
 

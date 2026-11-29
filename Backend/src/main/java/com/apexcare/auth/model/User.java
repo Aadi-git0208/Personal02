@@ -1,22 +1,5 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  com.fasterxml.jackson.annotation.JsonIgnore
- *  jakarta.persistence.Column
- *  jakarta.persistence.Convert
- *  jakarta.persistence.Entity
- *  jakarta.persistence.GeneratedValue
- *  jakarta.persistence.GenerationType
- *  jakarta.persistence.Id
- *  jakarta.persistence.PrePersist
- *  jakarta.persistence.Table
- *  jakarta.persistence.UniqueConstraint
- */
 package com.apexcare.auth.model;
 
-import com.apexcare.auth.model.Role;
-import com.apexcare.auth.model.RoleConverter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
@@ -27,36 +10,46 @@ import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+
 import java.time.Instant;
 
 @Entity
-@Table(name="users", uniqueConstraints={@UniqueConstraint(name="uk_users_email", columnNames={"email"})})
+@Table(
+        name = "users",
+        uniqueConstraints = @UniqueConstraint(name = "uk_users_email", columnNames = "email")
+)
 public class User {
+
     @Id
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @Column(nullable=false, length=100)
+
+    @Column(nullable = false, length = 100)
     private String name;
-    @Column(nullable=false, unique=true, length=255)
+
+    @Column(nullable = false, unique = true, length = 255)
     private String email;
+
     @JsonIgnore
-    @Column(nullable=false, length=255)
+    @Column(nullable = false, length = 255)
     private String password;
-    @Convert(converter=RoleConverter.class)
-    @Column(nullable=false, length=20)
+
+    @Convert(converter = RoleConverter.class)
+    @Column(nullable = false, length = 20)
     private Role role;
-    @Column(nullable=false, updatable=false)
+
+    @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
     @PrePersist
     protected void onCreate() {
-        if (this.createdAt == null) {
-            this.createdAt = Instant.now();
+        if (createdAt == null) {
+            createdAt = Instant.now();
         }
     }
 
     public Long getId() {
-        return this.id;
+        return id;
     }
 
     public void setId(Long id) {
@@ -64,7 +57,7 @@ public class User {
     }
 
     public String getName() {
-        return this.name;
+        return name;
     }
 
     public void setName(String name) {
@@ -72,7 +65,7 @@ public class User {
     }
 
     public String getEmail() {
-        return this.email;
+        return email;
     }
 
     public void setEmail(String email) {
@@ -80,7 +73,7 @@ public class User {
     }
 
     public String getPassword() {
-        return this.password;
+        return password;
     }
 
     public void setPassword(String password) {
@@ -88,7 +81,7 @@ public class User {
     }
 
     public Role getRole() {
-        return this.role;
+        return role;
     }
 
     public void setRole(Role role) {
@@ -96,11 +89,10 @@ public class User {
     }
 
     public Instant getCreatedAt() {
-        return this.createdAt;
+        return createdAt;
     }
 
     public void setCreatedAt(Instant createdAt) {
         this.createdAt = createdAt;
     }
 }
-

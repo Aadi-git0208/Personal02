@@ -1,18 +1,13 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  com.fasterxml.jackson.annotation.JsonInclude
- *  com.fasterxml.jackson.annotation.JsonInclude$Include
- */
 package com.apexcare.auth.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+
 import java.time.Instant;
 import java.util.Map;
 
-@JsonInclude(value=JsonInclude.Include.NON_NULL)
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class ApiErrorResponse {
+
     private int status;
     private String error;
     private String message;
@@ -35,23 +30,22 @@ public class ApiErrorResponse {
     }
 
     public int getStatus() {
-        return this.status;
+        return status;
     }
 
     public String getError() {
-        return this.error;
+        return error;
     }
 
     public String getMessage() {
-        return this.message;
+        return message;
     }
 
     public Instant getTimestamp() {
-        return this.timestamp;
+        return timestamp;
     }
 
     public Map<String, String> getFieldErrors() {
-        return this.fieldErrors;
+        return fieldErrors;
     }
 }
-

@@ -37,6 +37,7 @@ import ManageMedicines from "./pages/admin/ManageMedicines";
 import Cart from "./components/Cart";
 
 import Services from "./components/Service/ServiceSection.jsx";
+import "./components/Service/leafletFix.js";
 import "./App.css";
 
 const NearbyHospitals = lazy(() => import("./components/Service/NearbyHospitals.jsx"));

@@ -6,6 +6,7 @@ import "./Navbar.css";
 
 const Navbar = ({ darkMode, setDarkMode }) => {
   const { user: currentUser, logout } = useAuth();
+
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();

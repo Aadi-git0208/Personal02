@@ -61,31 +61,6 @@ public class MedicineService {
         return MedicineResponse.from(medicine);
     }
 
-    @Transactional
-    public MedicineResponse releaseStock(Long medicineId, StockReleaseRequest request) {
-        String operationKey = request.getOperationKey().trim();
-        var adjustment = stockAdjustmentRepository.findByOperationKey(operationKey);
-        Medicine medicine = medicineRepository.lockById(medicineId)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Medicine not found"));
-        if (adjustment.isEmpty()) {
-            return MedicineResponse.from(medicine);
-        }
-
-        StockAdjustment applied = adjustment.get();
-        if (applied.getDelta() >= 0) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "Only reservation operations can be released");
-        }
-        if (!applied.getMedicineId().equals(medicineId)) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "Operation key does not belong to this medicine");
-        }
-
-        medicine.setStockQuantity(medicine.getStockQuantity() - applied.getDelta());
-        medicine.syncAvailabilityFromStock();
-        medicineRepository.save(medicine);
-        stockAdjustmentRepository.delete(applied);
-        return MedicineResponse.from(medicine);
-    }
-
     @Transactional(readOnly = true)
     public List<String> categories(boolean admin) {
         return medicineRepository.findDistinctCategories(admin ? ALL_STATUSES : PUBLIC_STATUSES);
@@ -210,6 +185,31 @@ public class MedicineService {
         adjustment.setDelta(delta);
         stockAdjustmentRepository.save(adjustment);
 
+        return MedicineResponse.from(medicine);
+    }
+
+    @Transactional
+    public MedicineResponse releaseStock(Long medicineId, StockReleaseRequest request) {
+        String operationKey = request.getOperationKey().trim();
+        var adjustment = stockAdjustmentRepository.findByOperationKey(operationKey);
+        Medicine medicine = medicineRepository.lockById(medicineId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Medicine not found"));
+        if (adjustment.isEmpty()) {
+            return MedicineResponse.from(medicine);
+        }
+
+        StockAdjustment applied = adjustment.get();
+        if (applied.getDelta() >= 0) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Only reservation operations can be released");
+        }
+        if (!applied.getMedicineId().equals(medicineId)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Operation key does not belong to this medicine");
+        }
+
+        medicine.setStockQuantity(medicine.getStockQuantity() - applied.getDelta());
+        medicine.syncAvailabilityFromStock();
+        medicineRepository.save(medicine);
+        stockAdjustmentRepository.delete(applied);
         return MedicineResponse.from(medicine);
     }
 
