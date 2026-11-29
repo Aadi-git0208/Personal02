@@ -1,8 +1,18 @@
 # Profile service load balancing
 
+## Start the full stack locally on Windows
+
+Use a running local MySQL server, a JDK (Java 21 is the project target), Maven, and Node.js. From the repository root, copy `Backend/.env.example` to `Backend/.env` if that file is missing. Set `DB_PASSWORD` for your local MySQL account, a shared `JWT_SECRET` of at least 32 bytes, and `PHARMACY_INTERNAL_TOKEN` for Pharmacy and Order. Set `DB_USERNAME` if your MySQL account differs from the example. The account needs access to the seven application schemas, or permission to create them when they are absent. The launcher can also pick up `PHARMACY_INTERNAL_TOKEN` from the root `.env` in existing checkouts.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\start-local.ps1
+```
+
+Open `http://localhost:5173` for the frontend or `http://localhost:8761` for Eureka. The launcher uses Auth on 8071, Gateway on 8080, both Profile instances on 8081 and 8082, and the remaining API services on 8083 through 8087. Startup checks the applications' health and requests the doctor directory through the Gateway and the Vite proxy. Build and service logs are under `.local-services`, and builds there use copies of the source so the checked-in build outputs are left alone. Background processes started by the launcher can be stopped with `Stop-Process -Id` using the PIDs it prints when they are ready.
+
 ## Architecture
 
-The existing modules are standalone Maven projects, not a multi-module root build. They use Java 21, Spring Boot 3.5.6, and Spring Cloud 2025.0.3.
+Each service has its own Maven project. They use Java 21, Spring Boot 3.5.6, and Spring Cloud 2025.0.3.
 
 | Component | Port | Discovery / route |
 |---|---:|---|
@@ -22,7 +32,7 @@ The Profile database remains MySQL. Its existing database name is `medicurex_pro
 
 The MySQL driver is present with runtime scope. The Profile password is read from `PROFILE_DB_PASSWORD` or, as a fallback, `DB_PASSWORD`; it is no longer stored as a source default. The username defaults to `root` and can be overridden with `PROFILE_DB_USERNAME` or `DB_USERNAME`. Do not print the password or put it in command arguments or documentation.
 
-MySQL is running as service `MySQL80`, and a TCP connection to `localhost:3306` succeeded during inspection. The MySQL login, password, and database access were not verified in this run. To check them interactively without echoing the password, use:
+On Windows, MySQL commonly runs as service `MySQL80`. To check the Profile schema interactively:
 
 ```powershell
 mysql -h localhost -P 3306 -u root -p -D medicurex_profiles -e "SELECT DATABASE();"
@@ -30,62 +40,41 @@ mysql -h localhost -P 3306 -u root -p -D medicurex_profiles -e "SELECT DATABASE(
 
 The MySQL client prompts for the password without including it in the command. If the database is absent, the existing JDBC URL requests creation; the MySQL user still needs permission to create/use it.
 
-## Start services in PowerShell
+## Run services with Maven
 
-Use separate VS Code terminals from `D:\MediCurex\Personal02\Backend`. Start MySQL first and ensure Java 21 and Maven 3.6.3 or newer are available.
+Start MySQL and use a JDK that supports Java 21. The application account needs access to the seven schemas or permission to create them on first startup.
 
-### Terminal 1 — Eureka Discovery
+Copy `Backend/.env.example` to `Backend/.env` if needed. Fill in `DB_USERNAME` and `DB_PASSWORD` for local MySQL, a shared `JWT_SECRET` of at least 32 bytes, and a shared `PHARMACY_INTERNAL_TOKEN` for Pharmacy and Order. Set `ADMIN_PASSWORD` if you want Auth to seed an admin account. If you previously kept the pharmacy token in the repository root `.env`, copy that value into `Backend/.env`.
 
-```powershell
-cd D:\MediCurex\Personal02\Backend
-mvn -f medicurex-discovery\pom.xml spring-boot:run
-```
+`mvn spring-boot:run` loads this file for every service. Use Java properties syntax with one `KEY=value` per line and omit surrounding quotes. Escape literal backslashes as `\\`. Values already set in the terminal environment take precedence over the file.
 
-### Terminals 2 and 3 — Profile instances
+Run these commands from `Backend`, each in a separate terminal. Wait for Discovery to start before running the API services. Start Gateway after the APIs are up so its registry already contains them.
 
-In **each** Profile terminal, read the password without echoing it and set it in that terminal's environment. Maven and the Spring process inherit the variable; the value is not printed:
+| Service | Port | Command from `Backend` |
+|---|---:|---|
+| Eureka Discovery | 8761 | `mvn -f medicurex-discovery/pom.xml spring-boot:run` |
+| Auth | 8071 | `mvn spring-boot:run` |
+| Profile | 8081 | `mvn -f medicurex-profile/pom.xml spring-boot:run` |
+| Appointment | 8083 | `mvn -f medicurex-appointment/pom.xml spring-boot:run` |
+| Chat | 8084 | `mvn -f medicurex-chat/pom.xml spring-boot:run` |
+| Prescription | 8085 | `mvn -f medicurex-prescription/pom.xml spring-boot:run` |
+| Pharmacy | 8086 | `mvn -f medicurex-pharmacy/pom.xml spring-boot:run` |
+| Order | 8087 | `mvn -f medicurex-order/pom.xml spring-boot:run` |
+| API Gateway | 8080 | `mvn -f medicurex-gateway/pom.xml spring-boot:run` |
 
-```powershell
-$env:DB_USERNAME = "root"
-$securePassword = Read-Host "MySQL root password" -AsSecureString
-$passwordPointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($securePassword)
-try {
-    $env:DB_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($passwordPointer)
-} finally {
-    [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($passwordPointer)
-    Remove-Variable securePassword, passwordPointer
-}
-Remove-Item Env:PROFILE_DB_PASSWORD -ErrorAction SilentlyContinue
-```
+You can also run `mvn spring-boot:run` directly from any service directory. Check `http://localhost:<port>/actuator/health` for `UP` and use the Eureka dashboard at `http://localhost:8761` to see registered services. Stop a Maven run with Ctrl+C.
 
-Then run the first instance in Terminal 2:
+For the load-balancing check below, enable the instance header on the first Profile process and start a second Profile process on 8082 in another terminal:
 
 ```powershell
-$env:SERVER_PORT = "8081"
-mvn -f medicurex-profile\pom.xml spring-boot:run "-Dspring-boot.run.profiles=local" "-Dspring-boot.run.arguments=--app.instance-diagnostics.enabled=true"
+mvn -f medicurex-profile/pom.xml spring-boot:run "-Dspring-boot.run.arguments=--app.instance-diagnostics.enabled=true"
 ```
-
-Run the second instance in Terminal 3 after repeating the secure environment setup:
 
 ```powershell
-$env:SERVER_PORT = "8082"
-mvn -f medicurex-profile\pom.xml spring-boot:run "-Dspring-boot.run.profiles=local" "-Dspring-boot.run.arguments=--app.instance-diagnostics.enabled=true"
+mvn -f medicurex-profile/pom.xml spring-boot:run "-Dspring-boot.run.arguments=--server.port=8082 --app.instance-diagnostics.enabled=true"
 ```
 
-The optional local diagnostic response header is `X-Medicurex-Instance`; it reports only the application name and port. It is disabled by default. Omit the `--app.instance-diagnostics.enabled=true` argument or set it to `false` to disable it. Both Profile instances use the same persistent MySQL schema.
-
-### Terminal 4 — API Gateway
-
-```powershell
-cd D:\MediCurex\Personal02\Backend
-mvn -f medicurex-gateway\pom.xml spring-boot:run
-```
-
-The Gateway is configured on port 8080 and fetches Eureka's registry at `http://localhost:8761/eureka/`. If starting the Auth application as well, note that its existing default port is also 8081. Keep its configuration unchanged and start it on another port, for example:
-
-```powershell
-mvn -f pom.xml spring-boot:run "-Dspring-boot.run.arguments=--server.port=8089"
-```
+Both processes use the same MySQL schema. The optional `X-Medicurex-Instance` response header reports the application name and port.
 
 ## Verify registration and Gateway routing
 
@@ -134,34 +123,10 @@ The two instance IDs demonstrate that both processes handled Gateway requests. S
 ## Troubleshooting
 
 - **MySQL connection refused:** ensure Windows service `MySQL80` is running and port 3306 is listening.
-- **Access denied for `root`:** re-enter the correct password in the secure PowerShell prompt, confirm `DB_PASSWORD` is set in that terminal without displaying it, and check that the account can use `medicurex_profiles`.
+- **Access denied for `root`:** check `DB_PASSWORD` in `Backend/.env` and any environment override, and check that the account can use `medicurex_profiles`.
 - **Database not found:** confirm the JDBC URL still targets `medicurex_profiles`; the configured URL requests schema creation, subject to the account's MySQL grants.
-- **Profile port conflict:** Auth also defaults to port 8081. Run Auth with the documented 8089 override or keep it stopped during the Profile load-balancing check. Do not run two services on the same port.
+- **Profile port conflict:** Start each Profile instance on its assigned port. Check for a second process listening on 8081 or 8082 if either fails to bind.
 - **No Profile instances in Eureka:** wait for startup and registry refresh; confirm both Profile processes use different `SERVER_PORT` values, keep Eureka enabled, and inspect their logs for MySQL or registration errors.
 - **Gateway returns 503:** confirm the registry shows Profile instances as `UP` and Gateway fetches from the configured Discovery URL.
 - **Gateway returns 404:** use the existing path `/api/profiles/doctor/directory` through port 8080; the route does not strip the `/api/profiles` prefix.
 - **Diagnostic header missing:** pass `--app.instance-diagnostics.enabled=true` to each Profile process. It is off by default.
-
-## Changes and validation status
-
-Changed files:
-
-- `medicurex-profile/pom.xml` — H2 remains test-scoped; MySQL remains runtime-scoped.
-- `medicurex-profile/src/main/resources/application.properties` — Profile port is configurable with default 8081, Eureka registration is enabled, instance IDs include the port, and the datasource password is environment-based.
-- `medicurex-profile/src/main/resources/application-local.properties` — local profile explicitly retains MySQL and the existing non-destructive schema update behavior.
-- `medicurex-profile/src/test/resources/application.properties` — H2 test database uses `sa` with an empty password; Eureka stays disabled for tests.
-- `medicurex-gateway/pom.xml` — includes the Spring Cloud LoadBalancer starter.
-- `medicurex-profile/src/main/java/com/medicurex/profile/diagnostics/InstanceDiagnosticFilter.java` and its test — optional instance identification header.
-- `LOAD_BALANCER_SETUP.md` — this runbook.
-
-Discovery remains configured on 8761 with self-registration and registry fetching disabled. Existing Gateway routes, Auth configuration, APIs, database schema behavior, JWT, security, and CORS settings were preserved. The root Auth app's 8081 port conflict is handled through a run-time port override rather than a production configuration change.
-
-Java 21.0.8 is available. `mvn -version` failed because PowerShell cannot resolve `mvn`, and no Maven Wrapper exists in the backend. The Profile tests, Discovery build, Gateway tests, Java compilation, service startup, Eureka registration, and load-balancing request loop were not executed. MySQL TCP reachability succeeded, but credentials and database access remain unverified. No test or runtime success is claimed.
-
-Once Maven is available, run these commands from the Backend directory:
-
-```powershell
-mvn -f medicurex-profile\pom.xml clean test
-mvn -f medicurex-discovery\pom.xml clean test
-mvn -f medicurex-gateway\pom.xml clean test
-```
