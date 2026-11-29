@@ -1,0 +1,293 @@
+x-java-build: &java-build
+  context: .
+  dockerfile: docker/java.Dockerfile
+  
+x-java-service: &java-service
+  restart: unless-stopped
+  mem_limit: 1g
+
+x-java-env: &java-env
+  JAVA_TOOL_OPTIONS: "-Xms128m -Xmx512m"
+
+x-eureka-client: &eureka-client
+  <<: *java-env
+  EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery:8761/eureka/
+  EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+
+x-cors: &cors
+  CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:[*],http://127.0.0.1:[*]}
+
+x-app-env: &app-env
+  <<: *cors
+  JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+  JWT_EXPIRATION: ${JWT_EXPIRATION:-86400000}
+
+x-core-deps: &core-deps
+  mysql:
+    condition: service_healthy
+  discovery:
+    condition: service_healthy
+
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD}
+      MYSQL_USER: ${MYSQL_USER:-medicurex}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}
+      MYSQL_DATABASE: apexcare
+    volumes:
+      - medicurex-mysql:/var/lib/mysql
+      - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    ports:
+      - "127.0.0.1:${MYSQL_HOST_PORT:-3307}:3306"
+    healthcheck:
+      test: ["CMD-SHELL", 'MYSQL_PWD="$$MYSQL_ROOT_PASSWORD" mysqladmin ping -h 127.0.0.1 -uroot --silent']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  discovery:
+    <<: *java-service
+    build:
+      <<: *java-build
+      args:
+        SERVICE_SRC: Backend/medicurex-discovery
+    environment:
+      <<: *java-env
+      EUREKA_INSTANCE_HOSTNAME: discovery
+    ports:
+      - "127.0.0.1:8761:8761"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8761/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+
+  auth:
+    <<: *java-service
+    build:
+      <<: *java-build
+      args:
+        SERVICE_SRC: Backend
+    environment:
+      <<: [*eureka-client, *app-env]
+      SERVER_PORT: 8071
+      DB_URL: jdbc:mysql://mysql:3306/apexcare?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USERNAME: ${MYSQL_USER:-medicurex}
+      DB_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}
+      ADMIN_SEED: ${ADMIN_SEED:-true}
+      ADMIN_NAME: ${ADMIN_NAME:-MediCurex Admin}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@medicurex.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    depends_on:
+      <<: *core-deps
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8071/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
+  profile-1:
+    <<: *java-service
+    build:
+      <<: *java-build
+      args:
+        SERVICE_SRC: Backend/medicurex-profile
+    environment:
+      <<: [*eureka-client, *app-env]
+      SERVER_PORT: 8081
+      PROFILE_DB_URL: jdbc:mysql://mysql:3306/medicurex_profiles?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      PROFILE_DB_USERNAME: ${MYSQL_USER:-medicurex}
+      PROFILE_DB_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}
+    depends_on:
+      <<: *core-deps
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8081/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
+  profile-2:
+    <<: *java-service
+    build:
+      <<: *java-build
+      args:
+        SERVICE_SRC: Backend/medicurex-profile
+    environment:
+      <<: [*eureka-client, *app-env]
+      SERVER_PORT: 8082
+      PROFILE_DB_URL: jdbc:mysql://mysql:3306/medicurex_profiles?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      PROFILE_DB_USERNAME: ${MYSQL_USER:-medicurex}
+      PROFILE_DB_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}
+    depends_on:
+      <<: *core-deps
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8082/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
+  appointment:
+    <<: *java-service
+    build:
+      <<: *java-build
+      args:
+        SERVICE_SRC: Backend/medicurex-appointment
+    environment:
+      <<: [*eureka-client, *app-env]
+      APPOINTMENT_DB_URL: jdbc:mysql://mysql:3306/medicurex_appointments?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      APPOINTMENT_DB_USERNAME: ${MYSQL_USER:-medicurex}
+      APPOINTMENT_DB_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}
+    depends_on:
+      <<: *core-deps
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8083/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
+  chat:
+    <<: *java-service
+    build:
+      <<: *java-build
+      args:
+        SERVICE_SRC: Backend/medicurex-chat
+    environment:
+      <<: [*eureka-client, *app-env]
+      CHAT_DB_URL: jdbc:mysql://mysql:3306/medicurex_chat?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      CHAT_DB_USERNAME: ${MYSQL_USER:-medicurex}
+      CHAT_DB_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}
+    depends_on:
+      <<: *core-deps
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8084/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
+  prescription:
+    <<: *java-service
+    build:
+      <<: *java-build
+      args:
+        SERVICE_SRC: Backend/medicurex-prescription
+    environment:
+      <<: [*eureka-client, *app-env]
+      PRESCRIPTION_DB_URL: jdbc:mysql://mysql:3306/medicurex_prescriptions?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      PRESCRIPTION_DB_USERNAME: ${MYSQL_USER:-medicurex}
+      PRESCRIPTION_DB_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}
+    depends_on:
+      <<: *core-deps
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8085/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
+  pharmacy:
+    <<: *java-service
+    build:
+      <<: *java-build
+      args:
+        SERVICE_SRC: Backend/medicurex-pharmacy
+    environment:
+      <<: [*eureka-client, *app-env]
+      PHARMACY_DB_URL: jdbc:mysql://mysql:3306/medicurex_pharmacy?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      PHARMACY_DB_USERNAME: ${MYSQL_USER:-medicurex}
+      PHARMACY_DB_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}
+      PHARMACY_INTERNAL_TOKEN: ${PHARMACY_INTERNAL_TOKEN:?Set PHARMACY_INTERNAL_TOKEN}
+    depends_on:
+      <<: *core-deps
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8086/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
+  order:
+    <<: *java-service
+    build:
+      <<: *java-build
+      args:
+        SERVICE_SRC: Backend/medicurex-order
+    environment:
+      <<: [*eureka-client, *app-env]
+      ORDER_DB_URL: jdbc:mysql://mysql:3306/medicurex_orders?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      ORDER_DB_USERNAME: ${MYSQL_USER:-medicurex}
+      ORDER_DB_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}
+      ORDER_DELIVERY_FEE: ${ORDER_DELIVERY_FEE:-0.00}
+      ORDER_PHARMACY_TOKEN: ${PHARMACY_INTERNAL_TOKEN:?Set PHARMACY_INTERNAL_TOKEN}
+    depends_on:
+      <<: *core-deps
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8087/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
+  gateway:
+    <<: *java-service
+    build:
+      <<: *java-build
+      args:
+        SERVICE_SRC: Backend/medicurex-gateway
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      <<: [*eureka-client, *cors]
+    depends_on:
+      discovery:
+        condition: service_healthy
+      auth:
+        condition: service_healthy
+      profile-1:
+        condition: service_healthy
+      profile-2:
+        condition: service_healthy
+      appointment:
+        condition: service_healthy
+      chat:
+        condition: service_healthy
+      prescription:
+        condition: service_healthy
+      pharmacy:
+        condition: service_healthy
+      order:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 50s
+
+  frontend:
+    restart: unless-stopped
+    build:
+      context: ./Frontend
+    ports:
+      - "80:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/index.html"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    depends_on:
+      gateway:
+        condition: service_healthy
+
+volumes:
+  medicurex-mysql:

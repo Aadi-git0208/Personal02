@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
+import { FiMapPin } from "react-icons/fi";
 import { useAuth } from "../../auth/AuthContext";
 import "./PatientDashboard.css";
 import ScrollReveal from "../../components/ui/ScrollReveal";
@@ -34,7 +35,8 @@ const navItems = [
     { label: "My Appointments", to: "/patient/my-appointment", icon: "calendar" },
     { label: "Chat with Doctor", to: "/patient/chat", icon: "chat" },
     { label: "Pharmacy", to: "/patient/pharmacy", icon: "pharmacy" },
-    { label: "Prescription", to: "/patient/prescription", icon: "prescription" }
+    { label: "Prescription", to: "/patient/prescription", icon: "prescription" },
+    { label: "Nearby Hospitals & Clinics", to: "/patient/nearby-hospitals", icon: "map" }
 ];
 
 function PatientDashboard() {
@@ -43,6 +45,7 @@ function PatientDashboard() {
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const name = user?.name || "Patient";
     const initials = name.charAt(0).toUpperCase();
+    const showingFacilityFinder = location.pathname.replace(/\/$/, "") === "/patient/nearby-hospitals";
 
     return (
         <div className={`patient-portal-shell${sidebarOpen ? " sidebar-is-open" : ""}`}>
@@ -74,8 +77,9 @@ function PatientDashboard() {
                                 key={item.to}
                                 to={item.to}
                                 className={`patient-sidebar-link${isActive ? " is-active" : ""}`}
+                                onClick={() => setSidebarOpen(false)}
                             >
-                                <Icon name={item.icon} size={18} />
+                                {item.icon === "map" ? <FiMapPin size={18} aria-hidden="true" /> : <Icon name={item.icon} size={18} />}
                                 <span>{item.label}</span>
                             </Link>
                         );
@@ -104,6 +108,7 @@ function PatientDashboard() {
             </aside>
 
             <main className="patient-dashboard">
+                {showingFacilityFinder ? <Outlet /> : <>
                 <div className="dashboard-header">
                     <div className="dashboard-welcome">
                         <p className="dashboard-eyebrow">PATIENT PORTAL</p>
@@ -164,6 +169,9 @@ function PatientDashboard() {
                             <h2>Find a Doctor</h2>
                             <p>Find the right healthcare professional for your needs.</p>
                         </div>
+                        <Link to="/patient/nearby-hospitals" className="dashboard-chip dashboard-nearby-link">
+                            <FiMapPin aria-hidden="true" /> Nearby Hospitals &amp; Clinics
+                        </Link>
                     </div>
                     <div className="dashboard-filter-chips" aria-label="Doctor specialty filters">
                         <span className="dashboard-chip is-active">All</span>
@@ -173,6 +181,7 @@ function PatientDashboard() {
                         <Outlet />
                     </div>
                 </section>
+                </>}
             </main>
         </div>
     );

@@ -1,0 +1,8 @@
+medicurex-*/
+target
+.git
+.gitignore
+.env
+.env.*
+*.md
+LOAD_BALANCER_SETUP.md

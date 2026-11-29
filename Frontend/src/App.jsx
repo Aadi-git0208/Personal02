@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { lazy, Suspense, useState } from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 
 import Navbar from "./components/Navbar";
@@ -38,201 +38,214 @@ import Cart from "./components/Cart";
 
 import Services from "./components/Service/ServiceSection.jsx";
 import "./components/Service/leafletFix.js";
-import NearbyHospitals from "./components/Service/NearbyHospitals.jsx";
-
 import "./App.css";
+
+const NearbyHospitals = lazy(() => import("./components/Service/NearbyHospitals.jsx"));
+
+function NearbyHospitalsRoute({ embedded }) {
+    return (
+        <Suspense fallback={<p role="status" style={{ padding: embedded ? "1rem" : "7rem 1rem" }}>Loading nearby facilities…</p>}>
+            <NearbyHospitals embedded={embedded} />
+        </Suspense>
+    );
+}
 
 function App() {
     const [darkMode, setDarkMode] = useState(true);
 
     return (
         <AuthProvider>
-        <Router>
-            <div className={darkMode ? "dark-mode" : "light-mode"}>
-                <Navbar
-                    darkMode={darkMode}
-                    setDarkMode={setDarkMode}
-                />
-
-                <Routes>
-                    <Route path="/" element={<Home />} />
-
-                    <Route
-                        path="/login"
-                        element={(
-                            <GuestRoute>
-                                <Login />
-                            </GuestRoute>
-                        )}
+            <Router>
+                <div className={darkMode ? "dark-mode" : "light-mode"}>
+                    <Navbar
+                        darkMode={darkMode}
+                        setDarkMode={setDarkMode}
                     />
 
-                    <Route
-                        path="/register"
-                        element={(
-                            <GuestRoute>
-                                <Register />
-                            </GuestRoute>
-                        )}
-                    />
+                    <Routes>
+                        <Route path="/" element={<Home />} />
 
-                    <Route
-                        path="/medicine"
-                        element={<MedicineDashboard />}
-                    />
-
-                    <Route
-                        path="/cart"
-                        element={<Cart />}
-                    />
-
-                    <Route
-                        path="/services"
-                        element={<Services />}
-                    />
-
-                    <Route
-                        path="/nearby-hospitals"
-                        element={<NearbyHospitals />}
-                    />
-
-                    <Route
-                        path="/patient"
-                        element={(
-                            <ProtectedRoute roles={["patient"]}>
-                                <PatientDashboard />
-                            </ProtectedRoute>
-                        )}
-                    >
                         <Route
-                            index
-                            element={<BookAppointment />}
+                            path="/login"
+                            element={(
+                                <GuestRoute>
+                                    <Login />
+                                </GuestRoute>
+                            )}
                         />
 
                         <Route
-                            path="dashboard"
-                            element={<BookAppointment />}
+                            path="/register"
+                            element={(
+                                <GuestRoute>
+                                    <Register />
+                                </GuestRoute>
+                            )}
                         />
 
                         <Route
-                            path="book-appointment"
-                            element={<BookAppointment />}
+                            path="/medicine"
+                            element={<MedicineDashboard />}
                         />
 
                         <Route
-                            path="my-appointment"
-                            element={<MyAppointment />}
+                            path="/cart"
+                            element={<Cart />}
                         />
 
                         <Route
-                            path="chat"
-                            element={<ChatWithDoctor />}
+                            path="/services"
+                            element={<Services />}
                         />
 
                         <Route
-                            path="pharmacy"
-                            element={<Pharmacy />}
+                            path="/nearby-hospitals"
+                            element={<NearbyHospitalsRoute />}
                         />
 
                         <Route
-                            path="prescription"
-                            element={<Prescription />}
+                            path="/patient"
+                            element={(
+                                <ProtectedRoute roles={["patient"]}>
+                                    <PatientDashboard />
+                                </ProtectedRoute>
+                            )}
+                        >
+                            <Route
+                                index
+                                element={<BookAppointment />}
+                            />
+
+                            <Route
+                                path="dashboard"
+                                element={<BookAppointment />}
+                            />
+
+                            <Route
+                                path="book-appointment"
+                                element={<BookAppointment />}
+                            />
+
+                            <Route
+                                path="nearby-hospitals"
+                                element={<NearbyHospitalsRoute embedded />}
+                            />
+
+                            <Route
+                                path="my-appointment"
+                                element={<MyAppointment />}
+                            />
+
+                            <Route
+                                path="chat"
+                                element={<ChatWithDoctor />}
+                            />
+
+                            <Route
+                                path="pharmacy"
+                                element={<Pharmacy />}
+                            />
+
+                            <Route
+                                path="prescription"
+                                element={<Prescription />}
+                            />
+
+                            <Route
+                                path="profile"
+                                element={<PatientProfile />}
+                            />
+                        </Route>
+
+                        <Route
+                            path="/doctor"
+                            element={(
+                                <ProtectedRoute roles={["doctor"]}>
+                                    <DoctorDashboard />
+                                </ProtectedRoute>
+                            )}
+                        >
+                            <Route
+                                index
+                                element={<DoctorAppointments />}
+                            />
+
+                            <Route
+                                path="appointments"
+                                element={<DoctorAppointments />}
+                            />
+
+                            <Route
+                                path="chat"
+                                element={<DoctorChat />}
+                            />
+
+                            <Route
+                                path="patients"
+                                element={<PatientList />}
+                            />
+
+                            <Route
+                                path="prescription"
+                                element={<WritePrescription />}
+                            />
+
+                            <Route
+                                path="login"
+                                element={<DoctorLogin />}
+                            />
+                        </Route>
+
+                        <Route
+                            path="/doctor/onboarding"
+                            element={(
+                                <ProtectedRoute roles={["doctor"]}>
+                                    <DoctorOnboarding />
+                                </ProtectedRoute>
+                            )}
                         />
 
                         <Route
-                            path="profile"
-                            element={<PatientProfile />}
-                        />
-                    </Route>
+                            path="/admin"
+                            element={(
+                                <ProtectedRoute roles={["admin"]}>
+                                    <AdminLayout />
+                                </ProtectedRoute>
+                            )}
+                        >
+                            <Route
+                                index
+                                element={<AdminDashboard />}
+                            />
 
-                    <Route
-                        path="/doctor"
-                        element={(
-                            <ProtectedRoute roles={["doctor"]}>
-                                <DoctorDashboard />
-                            </ProtectedRoute>
-                        )}
-                    >
-                        <Route
-                            index
-                            element={<DoctorAppointments />}
-                        />
+                            <Route
+                                path="dashboard"
+                                element={<AdminDashboard />}
+                            />
 
-                        <Route
-                            path="appointments"
-                            element={<DoctorAppointments />}
-                        />
+                            <Route
+                                path="users"
+                                element={<ManageUsers />}
+                            />
 
-                        <Route
-                            path="chat"
-                            element={<DoctorChat />}
-                        />
+                            <Route
+                                path="medicines"
+                                element={<ManageMedicines />}
+                            />
 
-                        <Route
-                            path="patients"
-                            element={<PatientList />}
-                        />
+                            <Route
+                                path="orders"
+                                element={<Orders />}
+                            />
 
-                        <Route
-                            path="prescription"
-                            element={<WritePrescription />}
-                        />
-
-                        <Route
-                            path="login"
-                            element={<DoctorLogin />}
-                        />
-                    </Route>
-
-                    <Route
-                        path="/doctor/onboarding"
-                        element={(
-                            <ProtectedRoute roles={["doctor"]}>
-                                <DoctorOnboarding />
-                            </ProtectedRoute>
-                        )}
-                    />
-
-                    <Route
-                        path="/admin"
-                        element={(
-                            <ProtectedRoute roles={["admin"]}>
-                                <AdminLayout />
-                            </ProtectedRoute>
-                        )}
-                    >
-                        <Route
-                            index
-                            element={<AdminDashboard />}
-                        />
-
-                        <Route
-                            path="dashboard"
-                            element={<AdminDashboard />}
-                        />
-
-                        <Route
-                            path="users"
-                            element={<ManageUsers />}
-                        />
-
-                        <Route
-                            path="medicines"
-                            element={<ManageMedicines />}
-                        />
-
-                        <Route
-                            path="orders"
-                            element={<Orders />}
-                        />
-
-                        <Route
-                            path="reports"
-                            element={<Reports />}
-                        />
-                    </Route>
-                </Routes>
-            </div>
-        </Router>
+                            <Route
+                                path="reports"
+                                element={<Reports />}
+                            />
+                        </Route>
+                    </Routes>
+                </div>
+            </Router>
         </AuthProvider>
     );
 }

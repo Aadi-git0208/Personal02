@@ -2,7 +2,7 @@
 
 Authentication and authorization foundation for the MediCurex healthcare platform.
 
-This backend currently implements **only** user registration, login, JWT authentication, and role-based authorization. Patient, doctor, appointment, pharmacy, chat, and admin management features are intentionally out of scope.
+The authentication module implements user registration, login, JWT authentication, and role-based authorization. Other healthcare functions are implemented in separate microservice modules under this folder.
 
 ## Stack
 

@@ -112,6 +112,11 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <systemPropertyVariables>
+                        <spring.config.import>optional:file:../.env[.properties]</spring.config.import>
+                    </systemPropertyVariables>
+                </configuration>
             </plugin>
         </plugins>
     </build>
